@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-Spyder Editor
 
-This is a temporary script file.
-"""
 import os, hashlib, random, time, sys
 from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -76,7 +72,6 @@ def encaps(ek):
     #
     # Use MLKEM768PrivateKey to gen K and c
     K, c = ek.encapsulate()
-    print("This is the c encaps returns: ", c)
     return K, c
 
 def decaps(dk, c):    
