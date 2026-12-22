@@ -2,6 +2,7 @@
 
 import os, hashlib, random, time, sys
 from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PrivateKey
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.exceptions import InvalidTag
 
@@ -144,8 +145,13 @@ for i in range(5):
     time.sleep(1)
 
 # Show encap key to user
-print("Client will send this encaps key to the server:")
-print(ek)
+print("Client will send encaps key to the server:")
+pub_bytes = ek.public_bytes(
+    encoding=serialization.Encoding.Raw,
+    format=serialization.PublicFormat.Raw
+    )
+print(f"ek Fingerprint:{hashlib.sha256(pub_bytes).hexdigest()[:16]}")
+print(" ")
 # Ask if they want to see the decap key, but ssshhhh it's secret
 # NOT IMPLEMENTED - TODO
 time.sleep(3)
@@ -176,7 +182,7 @@ print(" ")
 client_K = decaps(dk, c)
 time.sleep(3)
 print("Now we check if the client key matches the server key above.")
-print("This is the client key: ")
+print("This is the client key K: ")
 print(" ")
 print(client_K)
 print(" ")
