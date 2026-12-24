@@ -29,19 +29,6 @@ def keygen():
     ek = dk.public_key()
     return ek, dk
 
-#def simul_mask(ek, n):
-    # function simulates encryption, ek is encaps key and n is for length
-#    return hashlib.shake_256(ek).digest(n)
-
-#def simul_encrypt(ek, m, r):
-    # XOR is a simulation replacement for Lattice Math
-    #mask = simul_mask(ek, len(m))
-    #c2 = bytes(m_byte ^ mask_byte for m_byte, mask_byte in zip(m, mask))
-    #c1 = hashlib.shake_256(ek + r).digest(16)
-    #return c1 + c2
-    #
-    
-
 #def simul_decrypt(ek, dk, c):
     # take ek as an arg to make the simulation work, 
     # real decaps pulls ek out of dk
@@ -49,71 +36,32 @@ def keygen():
 #    return bytes(m_byte ^ mask_byte for m_byte, mask_byte in zip(c[16:], mask))
 
 def encaps(ek):
-    #ans =  input(
-    #    "Would you like to seed the encaps generation? (Y/N)"
-    #).strip().lower()
-    #if (ans == "y"):
-    #    user_text = input("Enter random text to seed the message: ")
-    #    # Generate random msg m from user input
-    #    m = gen_m(user_text)
-    #elif(ans == "n" ):
-    #    m = gen_m("")
-    #else:
-    #    print("User input error.")
-    #    sys.exit(1)
-    # Next we hash fingerprint concatenated with msg m
-    #Kr_raw = G(m + H(ek))
-    # Get shared key K from first 32 bytes of Kr_raw
-    #K = Kr_raw[:32]
-    # Get r aka coins from last 32 bytes of Kr_raw
-    #r = Kr_raw[32:]
-    # Get ciphertext from encrypting ek, m, and r
-    #c = simul_encrypt(ek, m, r)
-    # r was used to encrypt, it gets discarded and not returned
     #
     # Use MLKEM768PrivateKey to gen K and c
     K, c = ek.encapsulate()
     return K, c
 
 def decaps(dk, c):    
-    # start by decrypting to get bytes, m_prime is a decrypted m
-    #m_prime = b"\x00"
+    # Offer user to discard legitimate ciphertext with
+    # other ciphertext that results in fake shared key K
     ans = input(
-        "Would you like to simulate an attack? (Y/N) "
+        "Would you like to simulate an attack on the KEM key generation? (Y/N) "
     ).strip().lower()
-    #if (ans == "y"):
-    #    m_prime = b"\xff" * 32
-    #elif (ans == "n"):
-    #    m_prime = simul_decrypt(ek, dk, c)
-    #else:
-    #    print("Error with m_prime.")
-    #    sys.exit(1)
     #
     if (ans == "y"):
         c = b"\xff" * 1088
     elif (ans == "n"):
-        return
+        pass
     else:
         print("Error with c.")
         sys.exit(1)
     #
-    # get K and r using m_prime
-    #Kr_raw = G(m_prime + H(ek))
-    # Get shared key K from first 32 bytes of Kr_raw
-    #K = Kr_raw[:32]
-    # Get r aka coins from last 32 bytes of Kr_raw
-    #r = Kr_raw[32:]
-    # decpas then checks to see if the msg m is correct, if not, return
-    # fake key to prevent leakage attacks
-    #
     # decrypt using MLKEM768Privatekey
+    # the decps function takes the ciphertext and using the
+    # decaps key unlocks the message m, which is used to get
+    # shared key K
     #
     return dk.decapsulate(c)        
-    #if simul_encrypt(ek, m_prime, r) != c:
-    #    fake_key = G(b"Potential attack, this is a fake key.")
-    #    return fake_key[:32]
-    #else:
-    #    return K
 
 # Functions for AESGCM
 def initAES(keyA, keyB):
@@ -134,7 +82,7 @@ def decryptAES(aesbinding, nonce, ciphertext):
 # start by generating encaps and decaps keys
  
 # Simulate server contact with button to contact server
-input("Press any key to initiate the server connection.")
+input("Press any key to initiate the server connection. ")
 # Info user that encap and decap keys are being created
 print("Preparing to connect to server, generating encapsulation "
        "and decapsulation keys")
